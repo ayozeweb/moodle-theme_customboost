@@ -63,6 +63,7 @@
 .ct-navbar-toggler {
     width: var(--ct-touch-target);
     height: var(--ct-touch-target);
+    flex-shrink: 0;
     margin-inline-end: var(--ct-space-1);
     border-radius: var(--ct-radius-md);
     color: var(--ct-color-text);
@@ -177,6 +178,14 @@
     .ct-navbar #colourmode-menu-toggle,
     .ct-navbar .usermenu .dropdown-toggle {
         min-width: var(--ct-touch-target);
+        padding-inline: 0;
+        justify-content: center;
+    }
+
+    // Core pads the icons in rem: with the system text at 200 % the padding pushed messages and the user menu off the
+    // screen and squeezed the menu icon to nothing. The 44 px box already gives the space, so the padding goes.
+    .ct-navbar #usernavigation .popover-region-toggle.nav-link,
+    .ct-navbar .ct-navbar-toggler {
         padding-inline: 0;
         justify-content: center;
     }

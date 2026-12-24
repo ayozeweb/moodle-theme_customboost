@@ -250,3 +250,18 @@
     margin-top: var(--ct-space-1);
     pointer-events: none;
 }
+
+// Timeline block on phones: core indents the action ("Add submission") by 5.55em and keeps every button on one line, so
+// with large text they pushed the page, and with it the header, sideways.
+@include media-breakpoint-down(sm) {
+    .block_timeline {
+        .event-action {
+            padding-left: 0;
+        }
+
+        .btn {
+            max-width: 100%;
+            white-space: normal;
+        }
+    }
+}
