@@ -1,0 +1,95 @@
+// Footer.
+// Boost's footer only holds the help popover (and, with this theme, the footer text): no box of its own.
+#page-footer {
+    background-color: transparent !important; // stylelint-disable-line declaration-no-important
+    color: var(--ct-color-text);
+}
+
+#page-footer .footer-content-popover {
+    background-color: var(--ct-color-surface);
+    border: 1px solid var(--ct-color-border);
+}
+
+.btn-footer-popover {
+    background-color: var(--ct-color-surface);
+    color: var(--ct-color-text);
+    border: 1px solid var(--ct-color-border);
+    box-shadow: var(--ct-shadow-md);
+    bottom: calc(2rem + env(safe-area-inset-bottom));
+}
+
+// Sticky footer bar used by forms and activities on mobile.
+#sticky-footer,
+.stickyfooter {
+    background-color: var(--ct-color-surface);
+    border-top: 1px solid var(--ct-color-border);
+    // stylelint-disable-next-line csstree/validator
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+// Core slides a disabled sticky footer out of view with a transform, but its buttons stayed in the Tab order: the
+// focus went to invisible controls (bulk editing bar of the course page, WCAG 2.4.7). Take it out of the focus order
+// once the slide-out has finished. Behat sites show it static, so they keep it.
+body:not(.hasstickyfooter):not(.behat-site) .stickyfooter {
+    visibility: hidden;
+    transition: transform .5s, visibility 0s linear .5s;
+}
+
+// Bulk editing bar of the course page. Core lays out "Select all" and seven 56 px buttons on one row, which is
+// wider than a phone and clips the last buttons. Below 576 px: "Select all" gets its own row and the actions become
+// 44 px icons. Their names stay in the buttons for screen readers, and in the title for a long press.
+@include media-breakpoint-down(sm) {
+    #sticky-footer .bulkactions {
+        flex-wrap: wrap;
+        row-gap: var(--ct-space-1);
+
+        .form-check {
+            flex: 1 0 100%;
+        }
+
+        [data-for="bulktools"] {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        [data-for="bulkactions"] {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        [data-for="bulkaction"] {
+            align-items: center;
+            justify-content: center;
+            min-width: var(--ct-touch-target);
+            min-height: var(--ct-touch-target);
+            padding-inline: var(--ct-space-1);
+        }
+
+        .bulkaction-icon {
+            padding-inline-start: 0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .bulkaction-name {
+            @include visually-hidden;
+        }
+    }
+}
+
+// Administrator's footer text: a quiet band at the end of the page, outside Boost's footer popover.
+.ct-site-footer {
+    // Boost's footer is not full width, so no box: centred text on the page canvas.
+    padding: var(--ct-space-5) var(--ct-gutter) calc(var(--ct-space-5) + env(safe-area-inset-bottom));
+    background-color: var(--ct-color-bg);
+    color: var(--ct-color-text-muted);
+    font-size: var(--ct-font-size-sm);
+    text-align: center;
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+
+    a {
+        color: var(--ct-color-link);
+        text-decoration: underline;
+    }
+}

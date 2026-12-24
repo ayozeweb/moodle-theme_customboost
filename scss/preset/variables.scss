@@ -1,0 +1,27 @@
+// theme_customboost — Bootstrap variables.
+//
+// Prepended before Boost's default preset (whose variables are all !default), so these win. Colours are not set here:
+// $primary and the status colours come from the PHP token builder (classes/tokens.php), which guarantees AA contrast.
+
+$headings-font-weight: 650;
+$headings-letter-spacing: -0.015em;
+$font-weight-bold: 650;
+$line-height-base: 1.55;
+
+// Shape: the radii come from the Corner radius setting (classes/options.php).
+
+// Compact header: 56px is the standard mobile app bar height and is kept on desktop for consistency.
+$navbar-height: 56px;
+
+// Comfortable controls: 44px high inputs and buttons (WCAG 2.5.5 target size).
+$input-btn-padding-y: .5625rem;
+$input-btn-padding-x: 1rem;
+$btn-font-weight: 600;
+
+// Boost prints secondary text in $gray-600 (#6a737b), chosen for a white page: on this theme's slightly tinted canvas
+// it falls to 4.47:1. One step darker keeps every surface of the light preset above 4.5:1 (checked by the audit).
+$gray-600: #5c656d;
+
+$link-decoration: none;
+$link-hover-decoration: underline;
+$enable-shadows: false;

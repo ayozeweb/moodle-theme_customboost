@@ -1,0 +1,236 @@
+// Header: compact 56px app bar, brand visible on every width, 44px touch targets.
+
+.navbar.fixed-top.ct-navbar {
+    background-color: var(--ct-color-header-bg);
+    border-bottom: 1px solid var(--ct-color-border);
+    // stylelint-disable-next-line csstree/validator
+    padding-top: env(safe-area-inset-top);
+    // stylelint-disable-next-line csstree/validator
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    height: calc(#{$navbar-height} + 1px + env(safe-area-inset-top));
+
+    > .container-fluid {
+        gap: var(--ct-space-1);
+        padding-inline: var(--ct-space-2);
+
+        @include media-breakpoint-up(md) {
+            padding-inline: var(--ct-space-4);
+        }
+    }
+
+    .divider {
+        background-color: var(--ct-color-border);
+    }
+
+    .nav-link,
+    .usermenu .dropdown-toggle,
+    .popover-region-toggle,
+    .btn {
+        min-height: var(--ct-touch-target);
+        min-width: var(--ct-touch-target);
+    }
+
+    .usermenu .avatars .avatar img,
+    .usermenu .userinitials {
+        width: 34px;
+        height: 34px;
+    }
+
+    .usermenu .userinitials {
+        background-color: var(--ct-color-primary-subtle);
+        color: var(--ct-color-on-primary-subtle);
+        font-weight: 600;
+        font-size: var(--ct-font-size-sm);
+    }
+
+    // The switch's hit box is its .mds-switch wrapper (Boost stretches the hidden input over it): make it 44px high.
+    .editmode-switch-form .mds-switch {
+        min-height: var(--ct-touch-target);
+        display: flex;
+        align-items: center;
+    }
+
+    // The edit mode switch keeps its label for screen readers but drops its text visually on phones. Only the text:
+    // in Moodle 5.3 the label element also holds the switch itself, and hiding it hid the control.
+    .editmode-switch-form .mds-switch-label,
+    .editmode-switch-form label:not(.mds-switch-control) {
+        @include media-breakpoint-down(md) {
+            @include visually-hidden;
+        }
+    }
+}
+
+.ct-navbar-toggler {
+    width: var(--ct-touch-target);
+    height: var(--ct-touch-target);
+    flex-shrink: 0;
+    margin-inline-end: var(--ct-space-1);
+    border-radius: var(--ct-radius-md);
+    color: var(--ct-color-text);
+
+    &:hover {
+        background-color: var(--ct-color-surface-2);
+    }
+}
+
+.ct-brand {
+    gap: var(--ct-space-2);
+    min-height: var(--ct-touch-target);
+    // When the bar is full only the name gives way (it truncates); the mark, or the start of the logo, stays.
+    min-width: 32px;
+    color: var(--ct-color-text);
+    font-weight: 700;
+    font-size: var(--ct-font-size-lg);
+    letter-spacing: var(--ct-letter-spacing-tight);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--ct-color-text);
+        text-decoration: none;
+    }
+
+    .logo {
+        max-height: 36px;
+        width: auto;
+    }
+}
+
+.ct-brand:has(.logo) {
+    min-width: var(--ct-touch-target);
+}
+
+.ct-brand-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 52vw;
+
+    @include media-breakpoint-up(md) {
+        max-width: 24ch;
+    }
+}
+
+// Monogram used when no compact logo is uploaded.
+.ct-brand-mark {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .45), transparent 55%),
+        linear-gradient(135deg, var(--ct-color-primary), var(--ct-color-accent));
+    box-shadow: var(--ct-shadow-sm);
+    position: relative;
+
+    // A four point spark: "learning" without relying on any third party logo.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 22%;
+        background-color: #fff;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    }
+}
+
+// Primary navigation (desktop). Moodle 5.3 renders it with the design system's nav pills; they are tuned through
+// their tokens. The selected pill keeps the indicator dot, so the current page is not marked by colour alone.
+.ct-navbar .primary-navigation,
+.secondary-navigation {
+    .mds-nav-pill {
+        min-height: var(--ct-touch-target);
+        padding-inline: var(--ct-space-3);
+        border-radius: var(--ct-radius-pill);
+    }
+
+    .mds-nav-pill__label {
+        font-family: var(--ct-font-family);
+        font-size: var(--ct-font-size-sm);
+        font-weight: 550;
+    }
+
+    .mds-nav-pill--selected,
+    .mds-nav-pill--selected:visited {
+        color: var(--ct-color-on-primary-subtle);
+
+        .mds-nav-pill__label {
+            font-weight: 650;
+        }
+    }
+}
+
+// Below lg the primary navigation lives in the drawer, whose button the navbar template shows at the same widths. Boost
+// moved this breakpoint from md to lg in 5.3.2: setting it here keeps the menu and its button in step on every 5.3.
+@include media-breakpoint-down(lg) {
+    .ct-navbar .primary-navigation {
+        display: none;
+    }
+}
+
+// Phones: every pixel of the 56px bar counts; the avatar alone opens the user menu.
+@include media-breakpoint-down(md) {
+    .ct-navbar .usermenu .dropdown-toggle::after,
+    .ct-navbar #colourmode-menu-toggle::after {
+        display: none;
+    }
+
+    // A full bar (colour mode menu, edit mode, notifications, messages, user) must fit 320 px with 44 px targets.
+    .ct-navbar #colourmode-menu-toggle,
+    .ct-navbar .usermenu .dropdown-toggle {
+        min-width: var(--ct-touch-target);
+        padding-inline: 0;
+        justify-content: center;
+    }
+
+    // Core pads the icons in rem: with the system text at 200 % the padding pushed messages and the user menu off the
+    // screen and squeezed the menu icon to nothing. The 44 px box already gives the space, so the padding goes.
+    .ct-navbar #usernavigation .popover-region-toggle.nav-link,
+    .ct-navbar .ct-navbar-toggler {
+        padding-inline: 0;
+        justify-content: center;
+    }
+
+    .ct-navbar .navbar-toggler-icon {
+        width: 1.25rem;
+    }
+
+    .ct-navbar .editmode-switch-form {
+        margin-inline-start: 0 !important; // stylelint-disable-line declaration-no-important
+    }
+
+    .ct-navbar .editmode-switch-form .mds-switch {
+        min-width: var(--ct-touch-target);
+        justify-content: center;
+    }
+
+    .ct-brand-mark,
+    .ct-brand .logo {
+        flex-shrink: 0;
+    }
+
+    .ct-navbar #usernavigation {
+        flex-shrink: 0;
+    }
+}
+
+// Light and dark versions of the compact logo: both are in the page, the colour mode picks one.
+.ct-logo-dark {
+    display: none;
+}
+
+[data-bs-theme="dark"] {
+    .ct-logo-light {
+        display: none;
+    }
+
+    .ct-logo-dark {
+        display: inline-block;
+    }
+}
+
+// The narrowest phones (320 px): a full bar only fits without the gap after the menu button.
+@media (max-width: 359.98px) {
+    .ct-navbar-toggler {
+        margin-inline-end: 0;
+    }
+}

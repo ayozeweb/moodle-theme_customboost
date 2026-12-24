@@ -1,0 +1,323 @@
+// Login: image band + sheet on phones, split screen from 992px.
+
+.ct-pagelayout-login {
+    #page.ct-login {
+        margin: 0;
+        min-height: 100vh;
+        // stylelint-disable-next-line declaration-block-no-duplicate-properties
+        min-height: 100svh;
+        background-color: var(--ct-color-surface);
+    }
+
+    .btn-footer-popover {
+        display: none;
+    }
+}
+
+.ct-login-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    // stylelint-disable-next-line declaration-block-no-duplicate-properties
+    min-height: 100svh;
+}
+
+.ct-login-media {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: 240px;
+    // stylelint-disable-next-line declaration-block-no-duplicate-properties
+    min-height: #{unquote("clamp(240px, 36svh, 360px)")};
+    background-color: #1e1b4b;
+    color: #fff;
+
+    // Scrim: the white title and tagline keep AA over any image the administrator uploads, including near-white
+    // photos (measured on screenshots, ACC-04). The brand chip carries its own dark fill for its small text.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(180deg, rgba(8, 10, 28, .25) 0%, rgba(8, 10, 28, .55) 50%, rgba(8, 10, 28, .86) 100%);
+    }
+}
+
+.ct-login-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ct-login-media-content {
+    width: 100%;
+    max-width: 640px;
+    padding: var(--ct-space-6) var(--ct-gutter) calc(var(--ct-space-6) + 1.25rem);
+
+    a {
+        color: #fff;
+        text-decoration: underline;
+    }
+}
+
+.ct-login-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ct-space-2);
+    padding: .3rem .875rem .3rem .3rem;
+    border-radius: var(--ct-radius-pill);
+    // Dark enough on its own for 14 px white text over a white photo (5.8:1).
+    background-color: rgba(8, 10, 28, .6);
+    border: 1px solid rgba(255, 255, 255, .28);
+    backdrop-filter: blur(10px);
+    font-weight: 650;
+    font-size: var(--ct-font-size-sm);
+
+    .ct-brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+    }
+}
+
+.ct-login-title {
+    margin: var(--ct-space-4) 0 var(--ct-space-2);
+    color: #fff;
+    font-size: var(--ct-font-size-3xl);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    // stylelint-disable-next-line csstree/validator
+    text-wrap: balance;
+}
+
+.ct-login-tagline {
+    margin: 0;
+    color: rgba(255, 255, 255, .92);
+    font-size: var(--ct-font-size-lg);
+    // stylelint-disable-next-line csstree/validator
+    text-wrap: pretty;
+}
+
+.ct-login-instructions {
+    margin-top: var(--ct-space-5);
+    padding: var(--ct-space-4);
+    border-radius: var(--ct-radius-lg);
+    background-color: rgba(8, 10, 28, .45);
+    font-size: var(--ct-font-size-sm);
+}
+
+#region-main.ct-login-main {
+    position: relative;
+    z-index: 1;
+    margin-top: -1.5rem;
+    display: flex;
+}
+
+#region-main-box.ct-login-sheet {
+    flex: 1;
+    background-color: var(--ct-color-surface);
+    border-radius: var(--ct-radius-xl) var(--ct-radius-xl) 0 0;
+    padding: var(--ct-space-6) var(--ct-gutter) calc(var(--ct-space-7) + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 32px -12px rgba(8, 10, 28, .25);
+
+    .login-container {
+        max-width: 420px;
+        margin-inline: auto;
+    }
+
+    .loginform h1,
+    .loginform .h2 {
+        font-size: var(--ct-font-size-2xl);
+        font-weight: 750;
+        margin-bottom: var(--ct-space-1);
+    }
+
+    #loginlogo {
+        // stylelint-disable-next-line declaration-no-important
+        justify-content: flex-start !important; // Core sets justify-content-center as a utility class.
+
+        img {
+            max-height: 56px;
+        }
+    }
+
+    .login-form .form-control {
+        background-color: var(--ct-color-bg);
+        border-color: var(--ct-color-border-strong);
+        min-height: 48px;
+    }
+
+    // Core login-flow forms (forgotten password, sign-up) use a fixed 30em box and fields with a fixed size, which
+    // do not fit a phone. As a flex item the sheet would otherwise grow to their width.
+    min-width: 0;
+
+    .boxwidthnormal,
+    .boxwidthwide,
+    .mform fieldset,
+    .mform .form-control,
+    .mform .fitem > div {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .boxwidthnormal,
+    .boxwidthwide {
+        width: auto;
+    }
+
+    // Secondary links next to the form are full 44px targets, not just their line of text.
+    .login-form a,
+    .login-cookiesnotice .btn-link,
+    .login-container a[href*="signup.php"] {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--ct-touch-target);
+    }
+
+    #loginbtn {
+        min-height: 48px;
+        font-size: var(--ct-font-size-md);
+    }
+
+    .login-identityprovider-btn {
+        min-height: var(--ct-touch-target);
+        background-color: var(--ct-color-surface);
+        border-color: var(--ct-color-border-strong);
+        color: var(--ct-color-text);
+    }
+
+    .login-separator {
+        color: var(--ct-color-text-muted);
+    }
+}
+
+@include media-breakpoint-up(md) {
+    #region-main-box.ct-login-sheet {
+        padding-top: var(--ct-space-7);
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .ct-login-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(480px, 1fr);
+    }
+
+    .ct-login-media {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        // stylelint-disable-next-line declaration-block-no-duplicate-properties
+        height: 100svh;
+        min-height: 0;
+    }
+
+    .ct-login-media-content {
+        padding: var(--ct-space-8);
+    }
+
+    .ct-login-title {
+        font-size: var(--ct-font-size-4xl);
+    }
+
+    #region-main.ct-login-main {
+        margin-top: 0;
+        align-items: center;
+        justify-content: center;
+        padding: var(--ct-space-7) var(--ct-space-6);
+    }
+
+    #region-main-box.ct-login-sheet {
+        flex: 0 1 440px;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background-color: transparent;
+    }
+}
+
+// Text under the form (legal notice, help desk).
+.ct-login-footertext {
+    max-width: 420px;
+    margin: var(--ct-space-5) auto 0;
+    color: var(--ct-color-text-muted);
+    font-size: var(--ct-font-size-sm);
+    text-align: center;
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+// Layout "no image": the form alone, centred on the page canvas.
+.ct-login-layout-plain {
+    background-color: var(--ct-color-bg);
+
+    #region-main.ct-login-main {
+        margin-top: 0;
+        align-items: center;
+        justify-content: center;
+        padding: var(--ct-space-6) var(--ct-gutter);
+    }
+
+    #region-main-box.ct-login-sheet {
+        flex: 0 1 480px;
+        border-radius: var(--ct-radius-xl);
+        box-shadow: var(--ct-shadow-md);
+        padding: var(--ct-space-6) var(--ct-gutter);
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    // Layout "image on the right".
+    .ct-login-grid.ct-login-layout-right {
+        grid-template-columns: minmax(480px, 1fr) minmax(0, 1.15fr);
+
+        .ct-login-media {
+            order: 2;
+        }
+    }
+
+    // Layout "image covering the page": the image is the background and the form sits in a card on the right.
+    .ct-login-grid.ct-login-layout-cover {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr);
+
+        .ct-login-media {
+            position: fixed;
+            inset: 0;
+            height: auto;
+        }
+
+        .ct-login-media-content {
+            position: absolute;
+            inset-inline-start: 0;
+            bottom: 0;
+            max-width: 46%;
+        }
+
+        #region-main.ct-login-main {
+            position: relative;
+            justify-content: flex-end;
+            padding: var(--ct-space-7) var(--ct-space-8);
+        }
+
+        #region-main-box.ct-login-sheet {
+            flex: 0 1 460px;
+            padding: var(--ct-space-6);
+            border-radius: var(--ct-radius-xl);
+            background-color: var(--ct-color-surface);
+            box-shadow: var(--ct-shadow-lg);
+        }
+    }
+
+    .ct-login-layout-plain #region-main-box.ct-login-sheet {
+        padding: var(--ct-space-7) var(--ct-space-6);
+        background-color: var(--ct-color-surface);
+    }
+}
