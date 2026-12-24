@@ -111,7 +111,8 @@ function theme_customboost_get_precompiled_css(): string {
  *
  * The login page is the first page every user loads, often on a phone. A 2000px image covers a 1000px wide panel at
  * twice the pixel density; anything bigger only costs bandwidth. GIF and SVG are not accepted by the setting; AVIF
- * and WebP are left as they are when the server's GD cannot read them.
+ * and WebP are left as they are when the server's GD cannot read them. So are damaged images and those with more pixels
+ * than the setting accepts, which could exhaust the memory of the server.
  *
  * @param string $name The full setting name.
  * @return void
@@ -123,10 +124,14 @@ function theme_customboost_process_login_image(string $name = ''): void {
     foreach ($fs->get_area_files($context->id, 'theme_customboost', 'loginimage', 0, 'id', false) as $file) {
         $info = $file->get_imageinfo();
         $resizable = $info && in_array($info['mimetype'], ['image/jpeg', 'image/png', 'image/webp'], true);
-        if (!$resizable || $info['width'] <= $maxwidth) {
+        if (
+            !$resizable || $info['width'] <= $maxwidth
+                || $info['width'] * $info['height'] > \theme_customboost\admin\setting_image::MAX_PIXELS
+        ) {
             continue;
         }
         try {
+            raise_memory_limit(MEMORY_EXTRA);
             $record = [
                 'contextid' => $context->id,
                 'component' => 'theme_customboost',
@@ -140,8 +145,9 @@ function theme_customboost_process_login_image(string $name = ''): void {
             $filename = $file->get_filename();
             $file->delete();
             $resized->rename($resized->get_filepath(), $filename);
-        } catch (Exception $e) {
-            // Keep the original image: a slow login page is better than a missing one.
+        } catch (Throwable $e) {
+            // Keep the original image: a slow login page is better than a missing one. Throwable, because GD gives a
+            // TypeError, not an exception, when the image is damaged.
             debugging('Could not resize the login image: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
     }
@@ -169,4 +175,5 @@ function theme_customboost_pluginfile($course, $cm, $context, $filearea, $args, 
         return $theme->setting_file_serve($filearea, $args, $forcedownload, $options);
     }
     send_file_not_found();
+    return false;
 }

@@ -248,7 +248,7 @@ Los logotipos principales son los estándar de Moodle: *Administración del siti
 | Logotipo compacto para modo oscuro | Custom Boost › Apariencia | Cabecera en modo oscuro, también con el preset *Automático*. Necesita que exista el logotipo compacto normal. |
 | Logotipo para modo oscuro | Custom Boost › Apariencia | Encima del formulario de acceso en modo oscuro. |
 
-Formatos admitidos para los logotipos oscuros: SVG, PNG, WebP y JPG.
+Formatos admitidos para los logotipos oscuros: SVG, PNG, WebP y JPG, de hasta 1 MB cada uno.
 
 > **Limitación conocida.** Con el preset *Automático*, la página de acceso usa siempre el logotipo normal: el modo
 > del dispositivo solo se conoce en el navegador y el logotipo grande se elige en el servidor. El de la cabecera sí
@@ -287,6 +287,9 @@ Pestaña *Página de acceso*.
 
 **Reducción automática.** Al guardar, las imágenes JPG, PNG y WebP de más de 2000 px de ancho se reducen a 2000 px
 (calidad 85) con el mismo nombre. Las AVIF se guardan tal cual.
+
+**Comprobación al guardar.** El servidor revisa el tamaño (1 MB), el contenido real del archivo y sus dimensiones (40
+megapíxeles como máximo). Un archivo de otro tipo renombrado a `.jpg` se rechaza y se conserva la imagen anterior.
 
 **Las cuatro disposiciones (1280 px).**
 
@@ -467,6 +470,11 @@ Moodle valida el código al guardar y rechaza el SCSS con errores de sintaxis. S
 el sitio no se rompe: se usan los estilos de respaldo de Boost. Si tras guardar el sitio se ve como Boost, revisa el
 último cambio.
 
+> **Es un campo de confianza.** Quien puede escribir aquí controla el aspecto de todo el sitio, así que pega solo
+> código que entiendas, también al importar ajustes de otra persona. `@import` solo lee archivos `.scss` de las
+> carpetas de temas de Moodle. En cambio, una `url()` externa sí se respeta: el navegador de cada usuario pediría ese
+> recurso a otro servidor, que vería su dirección IP.
+
 ## 16. Recetas rápidas
 
 | Quiero… | Cómo |
@@ -584,7 +592,7 @@ logotipos para modo oscuro.
 | Las tarjetas no aparecen | Ajuste desactivado, o el usuario no tiene cursos de ese tipo | Revisa *Área personal*; con «Destacados», el usuario debe marcar alguno. Sin cursos se muestra un aviso. |
 | La importación rechaza un ajuste | Valor no válido en esta versión, o fijado en `config.php` | El resumen indica el motivo; el resto se aplica igualmente. |
 | La imagen de acceso se ve recortada | Proporción distinta a la pantalla | Es normal (se ajusta para cubrir). Centra el motivo y evita texto dentro de la imagen. |
-| No puedo subir la imagen de acceso | Supera 1 MB o el formato no está admitido | Expórtala como JPG o WebP; las grandes se reducen solas al guardar. |
+| No puedo subir la imagen de acceso o un logotipo | Supera 1 MB o 40 megapíxeles, o su contenido no es de un formato admitido | Expórtala de nuevo como JPG o WebP; no basta con cambiar la extensión. |
 | El nombre del sitio sale cortado en móvil | Nombre corto demasiado largo | Acórtalo o sube un logotipo compacto. |
 | Mensaje sobre `max_input_vars` | Requisito de Moodle 5.x, no del tema | Pon `max_input_vars = 5000` en `php.ini`. |
 
@@ -606,9 +614,16 @@ navegador (también desde el móvil).
 **¿Carga algo de servidores externos?** No. Fuentes, iconos e imágenes se sirven desde tu Moodle. No hay CDN ni
 analítica.
 
-**¿Funciona con una política de seguridad de contenido (CSP) estricta?** Sí, con una excepción: el preset
-*Automático* usa un pequeño script en línea para leer la preferencia claro/oscuro del dispositivo (igual que Boost).
-Si tu CSP prohíbe scripts en línea, usa el preset *Claro* u *Oscuro*.
+**¿Funciona con una política de seguridad de contenido (CSP)?** Con la misma que Boost. Moodle 5.3 necesita
+`'unsafe-inline'` y `'unsafe-eval'` en `script-src` y `'unsafe-inline'` en `style-src` con cualquier tema, así que una
+política sin ellos rompe el sitio. El tema solo añade un script en línea, el del preset *Automático*, y no necesita
+ningún dominio externo. Esta política no produjo avisos en las 35 páginas revisadas; pruébala antes con
+`Content-Security-Policy-Report-Only`, porque tus extensiones y contenidos incrustados pueden necesitar más:
+
+```text
+default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline';
+script-src 'self' 'unsafe-inline' 'unsafe-eval'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+```
 
 **¿El modo oscuro funciona en todas las páginas de Moodle?** En las más usadas, sí: el tema se ha revisado en
 35 páginas (curso, actividades, calificaciones, participantes, calendario, mensajería, perfil, administración…)

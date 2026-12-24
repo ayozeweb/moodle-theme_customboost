@@ -161,7 +161,7 @@ class settings_io {
             if (!$multi) {
                 return $stored;
             }
-            $items = array_filter(explode(',', $stored), 'strlen');
+            $items = array_filter(explode(',', $stored), fn($item) => $item !== '');
             sort($items);
             return implode(',', $items);
         };
@@ -171,7 +171,7 @@ class settings_io {
             $result['unchanged'][] = $name;
             return;
         }
-        $data = $multi ? array_fill_keys(array_filter(explode(',', $value), 'strlen'), 1) : $value;
+        $data = $multi ? array_fill_keys(array_filter(explode(',', $value), fn($item) => $item !== ''), 1) : $value;
         $error = $setting->write_setting($data);
         $after = get_config('theme_customboost', $name);
         if ($error !== '') {
