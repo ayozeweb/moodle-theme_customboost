@@ -73,12 +73,12 @@
                     <img src="{{.}}" class="logo ct-logo-dark" alt="{{^output.show_navbar_sitename}}{{sitename}}{{/output.show_navbar_sitename}}">
                 {{/output.dark_compact_logo_url}}
                 {{#output.show_navbar_sitename}}
-                    <span class="ct-brand-name">{{{ sitename }}}</span>
+                    <span class="ct-brand-name">{{sitename}}</span>
                 {{/output.show_navbar_sitename}}
             {{/ output.should_display_navbar_logo }}
             {{^ output.should_display_navbar_logo }}
                 <span class="ct-brand-mark" aria-hidden="true"></span>
-                <span class="ct-brand-name">{{{ sitename }}}</span>
+                <span class="ct-brand-name">{{sitename}}</span>
             {{/ output.should_display_navbar_logo }}
         </a>
         {{#primarymoremenu}}

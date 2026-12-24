@@ -5,6 +5,15 @@
 is done; screen reader and physical device tests need a person (protocol in `docs/ACCESIBILIDAD.md`).
 Report: `docs/informes/2026-11-22.md`.
 
+## F4 · In progress (security review, 2026-12-24)
+- SEG-01 to SEG-20 checked, with evidence per control in `docs/informes/2026-12-24.md`. 17 pass. Open: SEG-17 (typing
+  notices of phpstan), SEG-18 (OWASP ZAP not available) and SEG-20 (needs a second person).
+- Fixed: image settings are now checked on the server (`classes/admin/setting_image.php`: 1 MB, extension, real content,
+  40 megapixels), because the file picker does not limit administrators; a damaged login image no longer gives an error
+  page when saving; the site name in the header is escaped by the template.
+- New tests: `tests/setting_image_test.php`, `tests/security_test.php`. PHPUnit: 82 tests.
+- F4 stays open: compatibility and performance (plan sections 7 and 8) have not started.
+
 ## F3 · Done
 - Fixes found by the new checks:
   - Bulk edit bar of the course page clipped at 360 px (C-02): icons of 44 px below 576 px, names kept for screen

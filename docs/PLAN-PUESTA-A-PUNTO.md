@@ -341,28 +341,30 @@ riesgo se concentra en la salida HTML, los archivos subidos, el SCSS del adminis
 
 ### 5.2 Comprobaciones
 
+Estado a 2026-12-24. Evidencia de cada control: [informe](informes/2026-12-24.md).
+
 | Id | Comprobación | Método | Criterio | Estado |
 |---|---|---|---|---|
-| SEG-01 | **XSS en plantillas**: revisar cada `{{{ }}}` | Auditoría de `templates/` + test con cargas (`<script>`, `"><img onerror>`, `javascript:`) en nombre de sitio, usuario, curso, categoría, título y lema | Solo se imprime sin escapar HTML generado por el core o saneado con `format_string`/`format_text` | 🟡 H-01 y H-02 cerrados; falta la auditoría completa |
-| SEG-02 | **XSS por atributos**: URLs de imagen y enlaces | Revisión + test con comillas en nombres de archivo | Siempre `{{ }}` en atributos; URLs generadas con `moodle_url` | ⬜ |
+| SEG-01 | **XSS en plantillas**: revisar cada `{{{ }}}` | Auditoría de `templates/` + test con cargas (`<script>`, `"><img onerror>`, `javascript:`) en nombre de sitio, usuario, curso, categoría, título y lema | Solo se imprime sin escapar HTML generado por el core o saneado con `format_string`/`format_text` | ✅ todas las `{{{ }}}` revisadas y fijadas en un test; cargas hostiles en PHPUnit y navegador; el nombre del sitio de la cabecera pasa a escaparse |
+| SEG-02 | **XSS por atributos**: URLs de imagen y enlaces | Revisión + test con comillas en nombres de archivo | Siempre `{{ }}` en atributos; URLs generadas con `moodle_url` | ✅ nombres de archivo con comillas (`test_course_image_name`) |
 | SEG-03 | **Inyección de CSS**: colores | Test: valores como `red;}body{display:none` en `brandcolour` | `normalise_hex()` descarta todo lo que no sea hexadecimal | ✅ `test_colour_settings_cannot_inject_css` |
-| SEG-04 | **SCSS del administrador** | Probar `@import` de rutas locales y remotas, `url()` externas, bucles costosos | Mismo comportamiento que Boost; sin lectura de archivos fuera de los directorios de temas; documentar que es un campo de confianza | ⬜ |
-| SEG-05 | **Servicio de archivos** | Peticiones a `pluginfile.php` con otras áreas, contextos, `../`, y sin sesión | Solo `loginimage` en contexto de sistema; 404 en el resto | ✅ |
-| SEG-06 | **Subida de archivos** | SVG con script, archivo renombrado, archivo de 50 MB | Tipos limitados a JPG/PNG/WebP/AVIF (SVG no admitido); límite de 1 MB | 🟡 falta probar archivos renombrados |
-| SEG-07 | **Fuga de información en tarjetas** | Usuario con cursos ocultos, suspendido, matrícula caducada | Solo cursos visibles para ese usuario; nunca datos de otros | 🟡 |
-| SEG-08 | **Página de acceso** | Enumeración de usuarios, mensajes de error, autocompletado, token de acceso | Idéntico al core (se reutiliza `core/loginform`); el layout no añade campos ni scripts | ✅ por diseño; verificar |
-| SEG-09 | **Sin recursos externos** | Registrar todas las peticiones de red en el recorrido 2.2 | 0 peticiones a dominios ajenos (fuentes, imágenes, scripts, analítica) | 🟡 |
-| SEG-10 | **CSP** | Activar una política estricta de prueba | Documentar qué necesita `unsafe-inline` (script del preset automático, H-03) y eliminarlo si es viable | ⬜ |
-| SEG-11 | **Clickjacking y cabeceras** | Comprobar `X-Frame-Options`, `allowframembedding` | El tema no altera las cabeceras del core | ⬜ |
-| SEG-12 | **Capacidades y sesión** | Revisión de código | Ningún script propio accesible sin `require_login` salvo el layout de acceso; `cli/` protegido con `CLI_SCRIPT` | ✅ |
-| SEG-13 | **Operaciones que cambian estado** (nuevas: exportar, importar, restaurar) | Revisión + test | `require_sesskey()`, capacidad `moodle/site:config`, validación del JSON importado contra una lista blanca de claves | ⬜ (cuando existan) |
-| SEG-14 | **Ajustes con HTML** (nuevos: pie, aviso, texto de acceso) | Revisión | Guardados con `PARAM_RAW` solo si se imprimen con `format_text` y contexto de sistema | ⬜ (cuando existan) |
-| SEG-15 | **Dependencias** | `thirdpartylibs.xml` al día; verificar hash de las fuentes frente al paquete original | Licencias compatibles; sin binarios sin procedencia | 🟡 |
-| SEG-16 | **Privacidad (RGPD)** | Revisión + test del proveedor | Sin datos personales propios; preferencias nuevas de usuario (ADM-T5) declaradas en el proveedor | ✅ hoy |
-| SEG-17 | **Análisis estático** | `phpcs` con reglas de seguridad de Moodle, `phpstan` nivel 5, búsqueda de `$_GET/$_POST`, `eval`, `unserialize`, SQL concatenado | 0 hallazgos | 🟡 |
-| SEG-18 | **Análisis dinámico** | OWASP ZAP (pasivo + activo) sobre acceso y área personal en un entorno de pruebas | Sin alertas de riesgo medio o alto atribuibles al tema | ⬜ |
-| SEG-19 | **Mensajes de error** | Forzar fallos (imagen borrada, curso eliminado, categoría inexistente) | Degradación sin trazas ni rutas del servidor | ⬜ |
-| SEG-20 | **Revisión por pares** | Segunda persona revisa `lib.php`, `classes/`, `layout/`, `templates/` | Lista de control firmada | ⬜ |
+| SEG-04 | **SCSS del administrador** | Probar `@import` de rutas locales y remotas, `url()` externas, bucles costosos | Mismo comportamiento que Boost; sin lectura de archivos fuera de los directorios de temas; documentar que es un campo de confianza | ✅ mismo comportamiento que Boost, incluidas las URL externas; documentado como campo de confianza en la guía |
+| SEG-05 | **Servicio de archivos** | Peticiones a `pluginfile.php` con otras áreas, contextos, `../`, y sin sesión | Solo `loginimage` en contexto de sistema; 404 en el resto | ✅ 13 peticiones HTTP sin sesión; también se sirven los logotipos oscuros (`logodark`, `logocompactdark`), que son públicos a propósito |
+| SEG-06 | **Subida de archivos** | SVG con script, archivo renombrado, archivo de 50 MB | Tipos limitados a JPG/PNG/WebP/AVIF (SVG no admitido); límite de 1 MB | ✅ comprobación en el servidor (`setting_image`): tamaño, extensión, contenido real y píxeles. Antes un administrador podía superar 1 MB o guardar una página renombrada. SVG solo en los logotipos oscuros |
+| SEG-07 | **Fuga de información en tarjetas** | Usuario con cursos ocultos, suspendido, matrícula caducada | Solo cursos visibles para ese usuario; nunca datos de otros | ✅ oculto, suspendido, caducado, futuro, sin matrícula y destacado (`test_cards_only_show_accessible_courses`) |
+| SEG-08 | **Página de acceso** | Enumeración de usuarios, mensajes de error, autocompletado, token de acceso | Idéntico al core (se reutiliza `core/loginform`); el layout no añade campos ni scripts | ✅ campos, scripts y mensajes idénticos a Boost |
+| SEG-09 | **Sin recursos externos** | Registrar todas las peticiones de red en el recorrido 2.2 | 0 peticiones a dominios ajenos (fuentes, imágenes, scripts, analítica) | ✅ 35 páginas, unas 4000 peticiones, 0 externas |
+| SEG-10 | **CSP** | Activar una política estricta de prueba | Documentar qué necesita `unsafe-inline` (script del preset automático, H-03) y eliminarlo si es viable | ✅ el tema solo añade un script en línea (preset automático); el resto de `unsafe-inline` y `unsafe-eval` lo exige Moodle |
+| SEG-11 | **Clickjacking y cabeceras** | Comprobar `X-Frame-Options`, `allowframembedding` | El tema no altera las cabeceras del core | ✅ cabeceras idénticas a Boost, también con `allowframembedding` |
+| SEG-12 | **Capacidades y sesión** | Revisión de código | Ningún script propio accesible sin `require_login` salvo el layout de acceso; `cli/` protegido con `CLI_SCRIPT` | ✅ comprobado por HTTP con cada rol |
+| SEG-13 | **Operaciones que cambian estado** (nuevas: exportar, importar, restaurar) | Revisión + test | `require_sesskey()`, capacidad `moodle/site:config`, validación del JSON importado contra una lista blanca de claves | ✅ exportar, importar y restaurar: `sesskey`, capacidad y lista blanca, por HTTP y PHPUnit |
+| SEG-14 | **Ajustes con HTML** (nuevos: pie, aviso, texto de acceso) | Revisión | Guardados con `PARAM_RAW` solo si se imprimen con `format_text` y contexto de sistema | ✅ pie y texto de acceso pasan por `format_text` en contexto de sistema |
+| SEG-15 | **Dependencias** | `thirdpartylibs.xml` al día; verificar hash de las fuentes frente al paquete original | Licencias compatibles; sin binarios sin procedencia | ✅ fuentes idénticas por SHA-256 a `@fontsource-variable/inter` 5.3.0; `npm audit` sin avisos |
+| SEG-16 | **Privacidad (RGPD)** | Revisión + test del proveedor | Sin datos personales propios; preferencias nuevas de usuario (ADM-T5) declaradas en el proveedor | ✅ sin datos personales propios; la exportación tampoco los contiene |
+| SEG-17 | **Análisis estático** | `phpcs` con reglas de seguridad de Moodle, `phpstan` nivel 5, búsqueda de `$_GET/$_POST`, `eval`, `unserialize`, SQL concatenado | 0 hallazgos | 🟡 `phpcs` y búsqueda de patrones: 0; `phpstan` nivel 5: 0 hallazgos de seguridad, quedan avisos de tipos por revisar |
+| SEG-18 | **Análisis dinámico** | OWASP ZAP (pasivo + activo) sobre acceso y área personal en un entorno de pruebas | Sin alertas de riesgo medio o alto atribuibles al tema | ⬜ OWASP ZAP no disponible; 168 peticiones con parámetros hostiles sin reflejo ni error, que no lo sustituyen |
+| SEG-19 | **Mensajes de error** | Forzar fallos (imagen borrada, curso eliminado, categoría inexistente) | Degradación sin trazas ni rutas del servidor | ✅ curso, categoría e imagen inexistentes, e imagen dañada, que antes daba una página de error al guardar |
+| SEG-20 | **Revisión por pares** | Segunda persona revisa `lib.php`, `classes/`, `layout/`, `templates/` | Lista de control firmada | ⬜ requiere una segunda persona |
 
 ### 5.3 Proceso
 
@@ -536,7 +538,7 @@ exista el formato; sin regresiones en COM-30.
 | **F1 · Verificación base** ✅ 2026-11-18 | 0.2.0 alfa | Recorrido 2.2 completo en claro y oscuro; Behat AUT-01 a 04; regresión visual AUT-08; MOV-01 y MOV-02 automatizados; axe en CI (ACC-02) | FUN-01 a 17 en ✅; 0 infracciones graves de axe |
 | **F2 · Administración P1** ✅ 2026-11-19 | 0.5.0 beta | Nueva estructura de pestañas; ajustes P1 de marca, tipografía, formas, acceso, área personal, pie y avanzado; vista previa en vivo (ADM-X1 a X3); guía actualizada | ADM-V1 a V9 en ✅; migración desde 0.1.0 probada |
 | **F3 · Móvil y accesibilidad** 🟡 2026-11-22 (hecho todo lo automatizable; faltan las pruebas con personas y dispositivos) | 0.7.0 beta | MOV-03 a 16 en dispositivos reales; ACC-10 a 37; preset de alto contraste; declaración de accesibilidad | Criterios de los apartados 3 y 6 cumplidos |
-| **F4 · Seguridad y compatibilidad** | 0.9.0 RC | SEG-01 a 20 (incluido ZAP y revisión por pares); matriz de CI completa; navegadores; RTL; extensiones; rendimiento | Criterios de los apartados 5, 7 y 8 cumplidos; 0 defectos críticos o altos abiertos |
+| **F4 · Seguridad y compatibilidad** 🟡 en curso (seguridad revisada el 2026-12-24 salvo SEG-17, 18 y 20; compatibilidad y rendimiento sin empezar) | 0.9.0 RC | SEG-01 a 20 (incluido ZAP y revisión por pares); matriz de CI completa; navegadores; RTL; extensiones; rendimiento | Criterios de los apartados 5, 7 y 8 cumplidos; 0 defectos críticos o altos abiertos |
 | **F5 · Publicación** | 1.0.0 estable | Ajustes P2 que hayan entrado; `CHANGELOG`, `UPGRADING`, `SECURITY`; CSS precompilado; capturas y guía finales; envío al directorio de extensiones de Moodle | Dos semanas en un sitio piloto sin incidencias críticas |
 | Posterior | 1.x | Ajustes P3, barra inferior móvil, colores por categoría, asistente inicial | — |
 

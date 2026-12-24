@@ -35,6 +35,7 @@ $ADMIN->add('themes', new admin_externalpage(
     'moodle/site:config'
 ));
 
+use theme_customboost\admin\setting_image;
 use theme_customboost\admin\setting_preview;
 use theme_customboost\hook_listener;
 use theme_customboost\options;
@@ -112,21 +113,19 @@ if ($ADMIN->fulltree) {
     $settings->hide_if('theme_customboost/accentcolour', 'theme_customboost/palette', 'neq', options::PALETTE_CUSTOM);
 
     $page->add(new admin_setting_heading('theme_customboost/logos', $str('logos'), $str('logos_desc')));
-    $logotypes = ['maxfiles' => 1, 'accepted_types' => ['.svg', '.png', '.webp', '.jpg', '.jpeg']];
-    $css(new admin_setting_configstoredfile(
+    $logotypes = ['.svg', '.png', '.webp', '.jpg', '.jpeg'];
+    $css(new setting_image(
         'theme_customboost/logodark',
         $str('logodark'),
         $str('logodark_desc'),
         'logodark',
-        0,
         $logotypes
     ));
-    $css(new admin_setting_configstoredfile(
+    $css(new setting_image(
         'theme_customboost/logocompactdark',
         $str('logocompactdark'),
         $str('logocompactdark_desc'),
         'logocompactdark',
-        0,
         $logotypes
     ));
 
@@ -183,13 +182,12 @@ if ($ADMIN->fulltree) {
         options::DEFAULTS['loginlayout'],
         $choices('loginlayout', 'loginlayout_')
     ));
-    $setting = new admin_setting_configstoredfile(
+    $setting = new setting_image(
         'theme_customboost/loginimage',
         $str('loginimage'),
         $str('loginimage_desc'),
         'loginimage',
-        0,
-        ['maxfiles' => 1, 'accepted_types' => ['.jpg', '.jpeg', '.png', '.webp', '.avif'], 'maxbytes' => 1048576]
+        ['.jpg', '.jpeg', '.png', '.webp', '.avif']
     );
     // Large photos are scaled down when saved: the login page is the first thing every user loads.
     $setting->set_updatedcallback('theme_customboost_process_login_image');

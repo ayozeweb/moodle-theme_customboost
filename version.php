@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_customboost';
-$plugin->version   = 2026122400;
+$plugin->version   = 2026122401;
 $plugin->release   = '0.7.0';
 $plugin->maturity  = MATURITY_BETA;
 $plugin->requires  = 2026100500;
