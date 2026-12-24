@@ -63,7 +63,8 @@ Sin `AUDIT_PASSWORD_ADMIN` se omiten las páginas de administración.
 ## Separar lo que es del tema de lo que es del core
 
 Ejecuta la misma auditoría con Boost (`--mode=boost-light`, cambiando antes el tema del sitio a Boost) y compara los
-dos `report.json`. Lo que aparece igual con Boost es del core. Así se clasificó la ronda del
+dos `report.json`. Desactiva antes los tours de usuario (tabla `tool_usertours_tours` o *Apariencia › Tours de usuario*): el
+de bienvenida tapa la página y oculta hallazgos. Lo que aparece igual con Boost es del core. Así se clasificó la ronda del
 [informe de F1](../../docs/informes/2026-11-18.md).
 
 ## Referencias visuales

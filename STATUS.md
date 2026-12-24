@@ -3,7 +3,7 @@
 ## Current milestone
 **F3 · Mobile and accessibility** (plan phase F3, version 0.7.0 beta): everything that can be automated or emulated
 is done; screen reader and physical device tests need a person (protocol in `docs/ACCESIBILIDAD.md`).
-Report: `docs/informes/2026-11-22.md`.
+Report: `docs/informes/2026-11-22.md`, closed on 2026-12-24: fit for F4, with those manual tests as its limitation.
 
 ## F3 · Done
 - Fixes found by the new checks:
@@ -21,10 +21,18 @@ Report: `docs/informes/2026-11-22.md`.
   - Login image: brand chip at 1.9:1 over light photos, now on a dark fill (≥ 10:1); stronger top of the scrim.
   - Dark preset: overdue dates in mod_assign at 3.5:1 (literal colour in core).
   - Hidden sticky footer (bulk editing bar) stayed in the Tab order off-screen; now visibility: hidden.
+- Closing round (2026-12-24, Moodle 5.3.2+): the whole audit was run again (560 combinations plus 144 stress ones, and
+  Boost for comparison) because November's results had not been kept. Two new defects, both fixed:
+  - D-31: no main menu and no menu button at 768-991 px. Boost 5.3.2 moved that breakpoint from md to lg and our navbar
+    template still used md.
+  - D-32: with text at 200 % the timeline block widened the personal area and pushed messages and the user menu off
+    the screen.
+  - C-05 (`target-size` on the course page in edit mode, 320-344 px) confirmed as core: Boost has it too.
+  - The 24 visual baselines regenerated; login retries and checks added to the audit tools.
 - High contrast: presets "High contrast, light" and "dark" (7:1 text, AAA), also applied automatically with
   `prefers-contrast: more`; `forced-colors` support; contrast report with 196 pairs (four palettes).
 - Tooling: `tests/audit/stress.mjs` (text 200 %, WCAG text spacing, zoom, landscape); audit at 320-430 px; new
-  Behat `keyboard.feature` and a mobile header scenario; PHPUnit 61 tests.
+  Behat `keyboard.feature` and a mobile header scenario; PHPUnit 61 tests; Behat 39 scenarios.
 - Accessibility statement `docs/ACCESIBILIDAD.md`.
 - Slow 4G + CPU x4: the theme adds 73 KB and 0.16 s FCP over Boost; the 3 s target is a core/server matter (F4).
 
@@ -161,11 +169,13 @@ Version 0.1.0 (ALPHA) was installable and complete for the requested scope; the 
 - None.
 
 ## Next steps
+- On every Moodle minor release, diff Boost's `navbar`, `footer` and `admin_setting_tabs` templates against our
+  overrides (that is how D-31 got in), and refresh `docs/screenshots` at 768 px, which still show the old header.
 - Manual tests that need people and devices: ACC-30 to 37 and MOV-04/05/06/16 (protocol in docs/ACCESIBILIDAD.md).
 - Phase F4 of the plan: security, compatibility and performance (MOV-14 moves there).
 - F2 leftovers, not blocking: link from each setting to the published guide (ADM-X3).
 - F1 leftovers, not blocking: OAuth 2 / MFA login screens, PNG/WebP/AVIF and portrait login images, block drag and
-  drop, the colour mode cookie on the login page, overflow at 320/344/375/412 px.
+  drop, the colour mode cookie on the login page.
 
 ## Later ideas
 - Hero image per course category on the personal area cards.
