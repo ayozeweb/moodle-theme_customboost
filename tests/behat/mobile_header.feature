@@ -18,6 +18,24 @@ Feature: Compact header on phones
     And I click on "Close drawer" "button" in the "#theme_boost-drawers-primary" "css_element"
     And "Dashboard" "link" in the "#theme_boost-drawers-primary" "css_element" should not be visible
 
+  Scenario Outline: The main menu can always be reached on tablets
+    Given I change viewport size to "<viewport>"
+    When I log in as "admin"
+    Then ".primary-navigation" "css_element" should not be visible
+    And I click on ".ct-navbar-toggler" "css_element"
+    And "Dashboard" "link" in the "#theme_boost-drawers-primary" "css_element" should be visible
+
+    Examples:
+      | viewport |
+      | 768x1024 |
+      | 990x800  |
+
+  Scenario: The main menu is in the header on desktops
+    Given I change viewport size to "1280x800"
+    When I log in as "admin"
+    Then ".primary-navigation" "css_element" should be visible
+    And ".ct-navbar-toggler" "css_element" should not be visible
+
   Scenario: The page does not scroll sideways at 360 px
     Given I change viewport size to "360x800"
     When I log in as "admin"

@@ -61,12 +61,12 @@
 }}
 <nav class="navbar fixed-top navbar-expand ct-navbar" aria-label="{{#str}}sitemenubar, admin{{/str}}">
     <div class="container-fluid">
-        <button class="navbar-toggler ct-navbar-toggler aabtn d-flex d-md-none align-items-center justify-content-center border-0" data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-primary">
+        <button class="navbar-toggler ct-navbar-toggler aabtn d-flex d-lg-none align-items-center justify-content-center border-0" data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-primary">
             <span class="navbar-toggler-icon"></span>
             <span class="visually-hidden">{{#str}}sidepanel, core{{/str}}</span>
         </button>
 
-        <a href="{{{ config.homeurl }}}" class="navbar-brand ct-brand d-flex align-items-center m-0 me-md-4 p-0 aabtn">
+        <a href="{{{ config.homeurl }}}" class="navbar-brand ct-brand d-flex align-items-center m-0 me-lg-4 p-0 aabtn">
             {{# output.should_display_navbar_logo }}
                 <img src="{{output.get_compact_logo_url}}" class="logo{{#output.dark_compact_logo_url}} ct-logo-light{{/output.dark_compact_logo_url}}" alt="{{^output.show_navbar_sitename}}{{sitename}}{{/output.show_navbar_sitename}}">
                 {{#output.dark_compact_logo_url}}
@@ -88,7 +88,7 @@
         {{/primarymoremenu}}
 
         {{# output.page_heading_menu}}
-            <ul class="navbar-nav d-none d-md-flex my-1 px-1">
+            <ul class="navbar-nav d-none d-lg-flex my-1 px-1">
                 <!-- page_heading_menu -->
                 {{{ output.page_heading_menu }}}
             </ul>

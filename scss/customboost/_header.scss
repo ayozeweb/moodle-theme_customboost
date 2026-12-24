@@ -158,6 +158,14 @@
     }
 }
 
+// Below lg the primary navigation lives in the drawer, whose button the navbar template shows at the same widths. Boost
+// moved this breakpoint from md to lg in 5.3.2: setting it here keeps the menu and its button in step on every 5.3.
+@include media-breakpoint-down(lg) {
+    .ct-navbar .primary-navigation {
+        display: none;
+    }
+}
+
 // Phones: every pixel of the 56px bar counts; the avatar alone opens the user menu.
 @include media-breakpoint-down(md) {
     .ct-navbar .usermenu .dropdown-toggle::after,

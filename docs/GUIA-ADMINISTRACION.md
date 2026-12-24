@@ -367,7 +367,7 @@ Lo demás se controla desde Moodle:
 | Selector de idioma en la cabecera | *Idioma › Ajustes de idioma › Mostrar menú de idioma* |
 | Elementos del menú de usuario | *Apariencia › Ajustes avanzados de temas › Elementos del menú de usuario* |
 
-En pantallas de menos de 768 px el menú principal pasa a un panel lateral que se abre con el botón de la izquierda
+En pantallas de menos de 992 px el menú principal pasa a un panel lateral que se abre con el botón de la izquierda
 de la cabecera. Con teclado: **Esc** lo cierra, **Tab** recorre solo sus enlaces mientras está abierto y, al
 cerrarlo de cualquier forma (botón, Esc o tocando fuera), el foco vuelve al botón que lo abrió. Lo mismo vale para el
 panel de bloques.
