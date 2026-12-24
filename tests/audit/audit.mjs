@@ -23,19 +23,22 @@
  *                  [--update-baseline]
  *
  * The colour mode is not switched by this script: set the theme preset first (light or dark) and pass the same
- * value in --mode, which only names the output folders.
+ * value in --mode. A page in another mode, or a redirect to another page, counts as a failure.
+ *
+ * Exit code: 1 when a page fails or, with the theme, when there is a finding that is not in known-core.json.
  *
  * @copyright  2026 Ayoze de Paz
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {chromium, request} from 'playwright';
+import {chromium} from 'playwright';
 import {PNG} from 'pngjs';
 import pixelmatch from 'pixelmatch';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {knownDefect, waitForThemeCss, wrongPage} from './common.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -114,7 +117,7 @@ function measureTargets(zones) {
         const s = getComputedStyle(el);
         const r = el.getBoundingClientRect();
         return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 0 && r.height > 0 &&
-            r.bottom > 0 && r.top < window.innerHeight * 3 && !el.closest('[aria-hidden=true], .visually-hidden, .sr-only');
+            r.bottom + window.scrollY > 0 && !el.closest('[aria-hidden=true], .visually-hidden, .sr-only');
     };
     // WCAG 2.5.8 exception: a link inside a sentence or block of text.
     const inline = (el) => {
@@ -147,6 +150,14 @@ function measureTargets(zones) {
     };
     const all = [...document.querySelectorAll(selector)].filter(visible);
     const rects = all.map(targetRect);
+    const fixed = all.map((el) => {
+        for (let p = el; p && p !== document.body; p = p.parentElement) {
+            if (['fixed', 'sticky'].includes(getComputedStyle(p).position)) {
+                return p;
+            }
+        }
+        return null;
+    });
     const describe = (el) => {
         const text = (el.getAttribute('aria-label') || el.textContent || el.value || el.title || '').trim()
             .replace(/\s+/g, ' ').slice(0, 40);
@@ -168,11 +179,21 @@ function measureTargets(zones) {
         if ((w >= 23.5 && h >= 23.5) || inline(el)) {
             return;
         }
-        // Spacing exception: a 24 px square centred on the target must not overlap another target.
+        // Spacing exception: a 24 px circle centred on the target must not touch another target, nor the circle of
+        // another small target.
         const cx = (r.left + r.right) / 2;
         const cy = (r.top + r.bottom) / 2;
-        const clash = rects.some((o, j) => j !== i && !all[j].contains(el) && !el.contains(all[j]) &&
-            o.left < cx + 12 && o.right > cx - 12 && o.top < cy + 12 && o.bottom > cy - 12);
+        const clash = rects.some((o, j) => {
+            // Something fixed only covers the target at this scroll position.
+            if (j === i || all[j].contains(el) || el.contains(all[j]) || fixed[i] !== fixed[j]) {
+                return false;
+            }
+            const dx = cx - Math.max(o.left, Math.min(cx, o.right));
+            const dy = cy - Math.max(o.top, Math.min(cy, o.bottom));
+            const small = o.right - o.left < 23.5 || o.bottom - o.top < 23.5;
+            return Math.hypot(dx, dy) < 11.5 ||
+                (small && Math.hypot(cx - (o.left + o.right) / 2, cy - (o.top + o.bottom) / 2) < 23.5);
+        });
         if (clash) {
             problems.push({rule: 'target-24', el: describe(el), size: `${Math.round(w)}x${Math.round(h)}`});
         }
@@ -208,31 +229,9 @@ function compare(file, baseline, diffFile) {
 
 const reportName = args.report || 'report';
 
-// Right after a cache purge Moodle serves Boost's precompiled CSS while it compiles the theme: measuring then would
-// audit the wrong stylesheet. Wait until the served stylesheet is the theme's own.
-async function waitForThemeCss() {
-    const api = await request.newContext();
-    try {
-        for (let i = 0; i < 60; i++) {
-            try {
-                const html = await (await api.get(base + '/login/index.php')).text();
-                const href = (html.match(/href="([^"]*\/theme\/styles\.php\/[^"]+)"/) || [])[1];
-                if (href && (await (await api.get(href.replace(/&amp;/g, '&'))).text()).includes('.ct-login-grid')) {
-                    return;
-                }
-            } catch (e) {
-                // The built-in PHP server drops connections under load: try again.
-            }
-            await new Promise((r) => setTimeout(r, 5000));
-        }
-        throw new Error('The theme stylesheet was not served after 5 minutes');
-    } finally {
-        await api.dispose();
-    }
-}
 // A comparison run with plain Boost (--mode=boost-light or boost-dark) never serves the theme's stylesheet.
 if (!mode.startsWith('boost')) {
-    await waitForThemeCss();
+    await waitForThemeCss(base);
 }
 
 const browser = await chromium.launch();
@@ -290,6 +289,40 @@ async function setEditing(page, on) {
     await page.waitForLoadState('networkidle');
 }
 
+/**
+ * Elements that axe could not decide about.
+ *
+ * @param {object} entry
+ * @returns {number}
+ */
+const undecidedCount = (entry) => (entry.undecided || []).reduce((sum, u) => sum + u.count, 0);
+
+/**
+ * Everything found on a page, each with the id of the core defect that explains it or null.
+ *
+ * @param {object} entry
+ * @returns {object[]}
+ */
+function findingsOf(entry) {
+    const found = [];
+    if (entry.overflow?.overflow > 0) {
+        found.push({check: 'overflow', size: entry.overflow.overflow, text: `${entry.overflow.overflow}px`});
+    }
+    for (const t of entry.targets || []) {
+        found.push({check: t.rule, text: `${t.el} ${t.size}`});
+    }
+    for (const v of entry.axe || []) {
+        found.push({check: 'axe:' + v.id, text: v.nodes.map((n) => n.target).join('; ')});
+    }
+    for (const e of entry.errors) {
+        found.push({check: 'error', text: e});
+    }
+    if (entry.visualdiff > 0.001) {
+        found.push({check: 'visual', text: `${(entry.visualdiff * 100).toFixed(2)} %`});
+    }
+    return found.map((f) => ({...f, known: knownDefect({...f, page: entry.id, width: entry.width})}));
+}
+
 const report = [];
 for (const width of widths) {
     for (const p of pages) {
@@ -311,10 +344,21 @@ for (const width of widths) {
                 errors.push('console: ' + m.text().slice(0, 200));
             }
         });
+        // The console message of a missing file does not name it, so it is ignored above and reported here. A page can
+        // look right without its scripts: the course menu simply stays hidden.
+        page.on('response', (r) => {
+            if (r.status() >= 400 && r.request().resourceType() !== 'document' && !/favicon/.test(r.url())) {
+                errors.push(`${r.status()} ${r.request().resourceType()}: ${r.url().replace(base, '')}`);
+            }
+        });
         const entry = {id: p.id, width, mode, url: p.url, user: p.user};
         let actions = [];
         try {
             await page.goto(base + p.url, {waitUntil: 'networkidle', timeout: 60000});
+            const wrong = await wrongPage(page, p.url, mode);
+            if (wrong) {
+                throw new Error(wrong);
+            }
             // Actions, comma separated: "edit" turns editing on, "click:<selector>" clicks the first match (a button
             // that opens a modal, or submits a form) and waits for the page to settle.
             actions = (p.action || '').split(',').filter(Boolean);
@@ -333,20 +377,26 @@ for (const width of widths) {
             entry.overflow = await page.evaluate(measureOverflow);
             entry.targets = await page.evaluate(measureTargets, strictZones);
             await page.addScriptTag({content: axeSource});
-            const axe = await page.evaluate(async() => {
+            const {violations, undecided} = await page.evaluate(async() => {
                 // eslint-disable-next-line no-undef
                 const r = await axe.run(document, {
                     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
-                    resultTypes: ['violations'],
+                    resultTypes: ['violations', 'incomplete'],
                 });
-                return r.violations.map((v) => ({
+                const violations = r.violations.map((v) => ({
                     id: v.id, impact: v.impact, help: v.help,
                     nodes: v.nodes.slice(0, 5).map((n) => ({target: n.target.join(' '), html: n.html.slice(0, 160),
                         summary: (n.failureSummary || '').split('\n').slice(1, 2).join(' ').trim().slice(0, 160)})),
                     count: v.nodes.length,
                 }));
+                // What axe cannot decide by itself (text over an image or a gradient, for example): not a pass.
+                const undecided = r.incomplete.map((v) => ({
+                    id: v.id, count: v.nodes.length, targets: v.nodes.map((n) => n.target.join(' ')).slice(0, 20),
+                }));
+                return {violations, undecided};
             });
-            entry.axe = axe;
+            entry.axe = violations;
+            entry.undecided = undecided;
             const shot = path.join(outDir, `${p.id}-${width}.png`);
             await page.screenshot({path: shot});
             if (visualPages.includes(p.id)) {
@@ -366,11 +416,13 @@ for (const width of widths) {
             entry.failure = e.message.split('\n')[0];
         }
         entry.errors = errors;
+        entry.findings = findingsOf(entry);
         report.push(entry);
         const serious = (entry.axe || []).filter((v) => ['serious', 'critical'].includes(v.impact)).length;
         console.log(`${mode} ${width} ${p.id}: overflow ${entry.overflow?.overflow ?? '?'}px, ` +
             `targets ${(entry.targets || []).length}, axe ${(entry.axe || []).length} (${serious} serious+), ` +
-            `errors ${errors.length}${entry.failure ? ' FAILED ' + entry.failure : ''}`);
+            `undecided ${undecidedCount(entry)}, errors ${errors.length}, new ${entry.findings.filter((f) => !f.known).length}` +
+            `${entry.failure ? ' FAILED ' + entry.failure : ''}`);
         await context.close();
     }
 }
@@ -380,8 +432,8 @@ fs.writeFileSync(path.join(outDir, reportName + '.json'), JSON.stringify(report,
 
 // Markdown summary.
 const lines = [`# Audit · ${mode} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`, '',
-    '| Page | Width | Overflow | Targets 44 | Targets 24 | axe serious+ | axe other | JS errors | Visual diff |',
-    '|---|---|---|---|---|---|---|---|---|'];
+    '| Page | Width | Overflow | Targets 44 | Targets 24 | axe serious+ | axe other | axe undecided | JS errors | Visual diff | New |',
+    '|---|---|---|---|---|---|---|---|---|---|---|'];
 for (const e of report) {
     const t44 = (e.targets || []).filter((t) => t.rule === 'target-44').length;
     const t24 = (e.targets || []).filter((t) => t.rule === 'target-24').length;
@@ -390,7 +442,8 @@ for (const e of report) {
     const vd = e.visualdiff === undefined ? '' : e.visualdiff === null ? 'no baseline' :
         (e.visualdiff * 100).toFixed(2) + ' %';
     lines.push(`| ${e.id} | ${e.width} | ${e.failure ? 'FAILED' : (e.overflow?.overflow || 0) + ' px'} | ${t44} | ` +
-        `${t24} | ${serious.map((v) => v.id).join(', ') || 0} | ${other} | ${e.errors.length} | ${vd} |`);
+        `${t24} | ${serious.map((v) => v.id).join(', ') || 0} | ${other} | ${undecidedCount(e)} | ${e.errors.length} | ${vd} | ` +
+        `${e.findings.filter((f) => !f.known).length} |`);
 }
 lines.push('', '## Details', '');
 for (const e of report) {
@@ -410,6 +463,9 @@ for (const e of report) {
             notes.push(`  - \`${n.target}\` ${n.summary}`);
         }
     }
+    for (const u of e.undecided || []) {
+        notes.push(`- axe undecided ${u.id} (${u.count}): check by hand`);
+    }
     for (const err of e.errors) {
         notes.push(`- ${err}`);
     }
@@ -419,3 +475,11 @@ for (const e of report) {
 }
 fs.writeFileSync(path.join(outDir, reportName + '.md'), lines.join('\n') + '\n');
 console.log(`Report: ${path.join(outDir, reportName + '.md')}`);
+
+const failed = report.filter((e) => e.failure);
+const fresh = mode.startsWith('boost') ? [] : report.flatMap((e) => e.findings.filter((f) => !f.known)
+    .map((f) => `${e.id} ${e.width}: ${f.check} ${f.text}`));
+console.log(`${report.length} visits, ${failed.length} failed, ${fresh.length} new findings, ` +
+    `${report.reduce((sum, e) => sum + undecidedCount(e), 0)} elements undecided by axe`);
+fresh.forEach((line) => console.log('NEW ' + line));
+process.exitCode = failed.length || fresh.length ? 1 : 0;
