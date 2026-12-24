@@ -230,7 +230,10 @@ async function waitForThemeCss() {
         await api.dispose();
     }
 }
-await waitForThemeCss();
+// A comparison run with plain Boost (--mode=boost-light or boost-dark) never serves the theme's stylesheet.
+if (!mode.startsWith('boost')) {
+    await waitForThemeCss();
+}
 
 const browser = await chromium.launch();
 const sessions = {};

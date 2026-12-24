@@ -144,6 +144,10 @@ async function storageFor(user) {
         await page.fill('#username', user);
         await page.fill('#password', passwords[user]);
         await Promise.all([page.waitForNavigation(), page.click('#loginbtn')]);
+        // Without this check a failed login would measure the login page over and over and report it as correct.
+        if (page.url().includes('/login/')) {
+            throw new Error(`Could not log in as ${user}`);
+        }
         sessions[user] = await context.storageState();
         await context.close();
     }

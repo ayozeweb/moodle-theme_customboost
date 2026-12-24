@@ -28,7 +28,7 @@ Feature: Compact header on phones
     Examples:
       | viewport |
       | 768x1024 |
-      | 990x800  |
+      | 960x800  |
 
   Scenario: The main menu is in the header on desktops
     Given I change viewport size to "1280x800"
