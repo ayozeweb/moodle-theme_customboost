@@ -161,10 +161,8 @@
     font-size: var(--ct-font-size-lg);
     font-weight: 650;
     line-height: 1.3;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    // Whole titles, however many lines they take: a limit cut them with enlarged text or spacing (WCAG 1.4.4, 1.4.12).
+    overflow-wrap: break-word;
 }
 
 .ct-course-card-link {

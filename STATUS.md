@@ -32,7 +32,7 @@ Report: `docs/informes/2026-11-22.md`, closed on 2026-12-24: fit for F4, with th
 - Review of the audit itself (2026-12-24): the tools had blind spots, now fixed, and the full run was repeated (560 + 144
   visits, no new findings; results in `tests/audit/reports/2026-12-24/`).
   - D-35, fixed: "Next" in the bottom bar of the activities was off the screen on a phone with text at 130 % or more.
-  - Open: course card titles are cut to two lines with enlarged text or spacing (needs a design decision).
+  - D-36, fixed: course card titles were cut to two lines with enlarged text or spacing; now they show whole.
   - Open: the plan asks for the MOV-01/02 script in CI; the tools now return an exit code, the CI step is missing.
 - High contrast: presets "High contrast, light" and "dark" (7:1 text, AAA), also applied automatically with
   `prefers-contrast: more`; `forced-colors` support; contrast report with 196 pairs (four palettes).
