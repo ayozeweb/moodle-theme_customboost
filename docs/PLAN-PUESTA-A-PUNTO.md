@@ -152,7 +152,7 @@ con un servicio de dispositivos reales.
 | MOV-09 | Cabecera con muchos elementos | Usuario con notificaciones, mensajes, idioma, modo de edición y selector de modo | Todo cabe a 360 px o pasa al panel; la marca no desaparece | ✅ con el selector de modo de Boost, edición, notificaciones, mensajes y usuario, todo cabe a 320 px; el nombre del sitio cede antes que el logotipo (antes el logotipo quedaba tapado). El menú de idioma de un usuario identificado va dentro del menú de usuario. Desde Boost 5.3.2 el menú principal pasa al panel por debajo de 992 px; el botón del tema sigue ese corte (D-31) |
 | MOV-10 | Orientación | Girar en acceso, área personal y curso | Sin contenido cortado; sin recarga | ✅ 852 × 393 y 740 × 360 en horizontal: sin desbordes; la cabecera ocupa el 15–16 % de la altura |
 | MOV-11 | Zoom y reflow | Zoom 200 % y 400 % a 1280 px (equivale a 320 px) | Sin pérdida de contenido ni scroll en dos direcciones (WCAG 1.4.10) | ✅ zoom al 200 % (640 px) y al 400 % (320 px) sin desbordes del tema |
-| MOV-12 | Texto ampliado | Tamaño de texto del sistema al máximo | Sin solapes; botones crecen | ✅ texto al 200 % a 360 px: corregidos el botón de ordenación de *Mis cursos* y la tabla de intentos del cuestionario, y la *Cronología* y la cabecera del área personal (D-32); solo queda el nombre del sitio acortado en la cabecera (documentado) |
+| MOV-12 | Texto ampliado | Tamaño de texto del sistema al máximo | Sin solapes; botones crecen | ✅ texto al 200 % a 360 px: corregidos el botón de ordenación de *Mis cursos* y la tabla de intentos del cuestionario, y la *Cronología* y la cabecera del área personal (D-32); también la barra inferior de las actividades (D-35); quedan acortados el nombre del sitio y los títulos de las tarjetas (documentado) |
 | MOV-13 | Tablas y contenido ancho | Calificador, informes, `pre`, imágenes grandes | Scroll dentro de su caja, no de la página | ✅ tablas dentro de etiquetas y de tarjetas se desplazan en su caja; las dos tablas de datos del core desplazan la página (core) |
 | MOV-14 | Conexión lenta | Perfil «4G lenta» y CPU ×4 | Acceso utilizable en < 3 s; ver [apartado 8](#8-rendimiento) | 🟡 el tema añade 73 KB (+2,5 %) y 0,16 s de FCP respecto a Boost en 4G lenta con CPU ×4; el objetivo de 3 s no lo cumple el propio core con la caché vacía en el servidor de desarrollo. Pasa a F4 (REN-*) |
 | MOV-15 | Modo oscuro del sistema | Preset automático en iOS y Android | Cambia sin recargar; color de la barra del navegador coherente | ✅ corregido: el color de la barra del navegador seguía al dispositivo y no al preset (barra blanca sobre un sitio oscuro); ahora un solo color cuando el modo se conoce, y los dos solo con *Automático* |
@@ -163,7 +163,7 @@ queries* para que las tarjetas se adapten al hueco con los paneles laterales abi
 `srcset`.
 
 **Criterio de aceptación:** MOV-01 a MOV-13 en ✅ en los dispositivos de prioridad alta; el script de MOV-01 y
-MOV-02 integrado en CI.
+MOV-02 integrado en CI (⬜ pendiente: `tests/audit` ya devuelve un código de error, falta el paso en la CI).
 
 ---
 

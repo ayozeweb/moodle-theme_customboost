@@ -153,6 +153,9 @@ class behat_theme_customboost extends behat_base {
             ' var size = parseFloat(getComputedStyle(root).fontSize) * ' . ($percent / 100) . ';' .
             ' root.style.setProperty("font-size", size + "px", "important"); })();'
         );
+        // Every level of the page starts its own transition when the size of its parent changes.
+        usleep(1500000);
+        $this->getSession()->wait(5000, 'document.getAnimations().length === 0');
     }
 
     /**

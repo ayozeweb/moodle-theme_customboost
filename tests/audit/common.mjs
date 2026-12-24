@@ -52,6 +52,25 @@ export async function waitForThemeCss(base) {
 }
 
 /**
+ * Wait until a change of text size or spacing has reached every element. With reduced motion the transitions last next to
+ * nothing, but each level of the page starts its own when its parent changes: it takes about a second, more under load,
+ * and measuring earlier sees text that is only half enlarged.
+ *
+ * @param {import('playwright').Page} page
+ */
+export async function settle(page) {
+    let previous = '';
+    for (let i = 0, still = 0; i < 100 && (still < 5 || i < 10); i++) {
+        await page.waitForTimeout(100);
+        const state = await page.evaluate(() => [document.getAnimations().filter((a) => a.playState === 'running' &&
+            a.effect?.getComputedTiming().iterations !== Infinity).length, document.documentElement.scrollHeight,
+        document.documentElement.scrollWidth].join());
+        still = state === previous && state.startsWith('0,') ? still + 1 : 0;
+        previous = state;
+    }
+}
+
+/**
  * Why a visit did not measure the page or the colour mode it was meant to, or null when it did. A redirect used to
  * pass unnoticed: the site home was measured as a second personal area.
  *

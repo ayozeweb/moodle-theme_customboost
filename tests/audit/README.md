@@ -9,7 +9,7 @@ Recorre las páginas más usadas de Moodle con el tema activo, a 360, 768 y 1280
 | Accesibilidad | axe-core con las reglas WCAG 2.0, 2.1 y 2.2 A/AA, contraste incluido. |
 | Sin decidir | Elementos sobre los que axe no puede decidir, casi siempre contraste sobre imágenes o degradados. No son fallos ni aprobados: se cuentan aparte y hay que mirarlos a mano. |
 | Página y modo | La página cargada es la pedida (sin redirecciones) y su modo de color es el de `--mode`. Si no, la visita cuenta como fallida. |
-| Errores | Errores de JavaScript y de consola. |
+| Errores | Errores de JavaScript y de consola, y archivos de la página que no se cargan (scripts, estilos, imágenes). |
 | Regresión visual | Captura del viewport comparada con `baseline/` en las páginas propias del tema (acceso, área personal, Mis cursos, curso). Diferencia > 0,1 % → imagen `.diff.png`. |
 
 > **Solo para sitios de prueba.** Los datos de demostración crean usuarios con contraseñas conocidas.

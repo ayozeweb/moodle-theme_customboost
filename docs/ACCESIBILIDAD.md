@@ -75,6 +75,7 @@ automáticas y de teclado realizadas. «Parcialmente» por dos motivos:
 | Dónde | Limitación | Alternativa |
 |---|---|---|
 | Cabecera en el móvil | Con el texto del sistema al 200 % o la cabecera llena, el nombre del sitio se acorta y puede quedar solo el logotipo | El enlace conserva el nombre completo como nombre accesible y el título de la página lo repite |
+| Tarjetas de curso del área personal | Los títulos se limitan a dos líneas: con el texto al 200 % o con más espaciado se acortan con puntos suspensivos (1.4.4, 1.4.12) | El nombre completo está en la página del curso y en el código de la tarjeta, que es lo que leen los lectores de pantalla |
 | Interruptor de edición en el móvil | Su etiqueta visible («Modo de edición») se oculta por espacio | El nombre accesible se conserva; el interruptor sigue visible y mide 44 px |
 | Logotipo para modo oscuro en la página de acceso | Con el preset automático se muestra el logotipo normal | Usar un logotipo válido para ambos fondos |
 | Fila deslizable de cursos en el móvil | Se recorre en horizontal | Con teclado se recorre con Tab; el botón «Todos mis cursos» da la lista completa |
@@ -83,9 +84,9 @@ automáticas y de teclado realizadas. «Parcialmente» por dos motivos:
 
 | Método | Qué cubre | Resultado |
 |---|---|---|
-| axe-core (WCAG 2.0, 2.1 y 2.2 A/AA) en 35 páginas | 360, 768 y 1280 px, claro y oscuro | 0 infracciones graves atribuibles al tema |
+| axe-core (WCAG 2.0, 2.1 y 2.2 A/AA) en 35 páginas | 360, 768 y 1280 px, claro y oscuro | 0 infracciones graves atribuibles al tema. axe deja casos de contraste sin decidir; en una muestra de 223, ningún fallo |
 | Recorrido a 320, 344, 375, 412 y 430 px | Desborde, objetivos táctiles, axe | Sin desbordes del tema |
-| Condiciones extremas (`tests/audit/stress.mjs`) | Texto al 200 %, espaciado de texto (1.4.12), zoom al 200 % y 400 %, móviles en horizontal | Sin desbordes ni texto perdido atribuible al tema |
+| Condiciones extremas (`tests/audit/stress.mjs`) | Texto al 200 %, espaciado de texto (1.4.12), zoom al 200 % y 400 %, móviles en horizontal | Sin desbordes. Textos acortados: nombre del sitio y títulos de las tarjetas (ver arriba) |
 | Muestreo de píxeles | Texto sobre la imagen de acceso, con la ilustración y con una foto casi blanca | Todo ≥ 4,5:1 (el título, texto grande, ≥ 4,76:1) |
 | Contraste de los colores | Las 196 combinaciones de los cuatro juegos de colores (PHPUnit, `cli/contrast.php` y página de herramientas) | 100 % AA; 100 % AAA en alto contraste |
 | Teclado | Saltar al contenido, paneles del móvil (Esc, Tab, foco al cerrar), fila de tarjetas, foco nunca tapado por la cabecera | Correcto; escenarios Behat en `keyboard.feature` |

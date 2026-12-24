@@ -344,6 +344,13 @@ for (const width of widths) {
                 errors.push('console: ' + m.text().slice(0, 200));
             }
         });
+        // The console message of a missing file does not name it, so it is ignored above and reported here. A page can
+        // look right without its scripts: the course menu simply stays hidden.
+        page.on('response', (r) => {
+            if (r.status() >= 400 && r.request().resourceType() !== 'document' && !/favicon/.test(r.url())) {
+                errors.push(`${r.status()} ${r.request().resourceType()}: ${r.url().replace(base, '')}`);
+            }
+        });
         const entry = {id: p.id, width, mode, url: p.url, user: p.user};
         let actions = [];
         try {

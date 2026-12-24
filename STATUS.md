@@ -29,6 +29,11 @@ Report: `docs/informes/2026-11-22.md`, closed on 2026-12-24: fit for F4, with th
     the screen.
   - C-05 (`target-size` on the course page in edit mode, 320-344 px) confirmed as core: Boost has it too.
   - The 24 visual baselines regenerated; login retries and checks added to the audit tools.
+- Review of the audit itself (2026-12-24): the tools had blind spots, now fixed, and the full run was repeated (560 + 144
+  visits, no new findings; results in `tests/audit/reports/2026-12-24/`).
+  - D-35, fixed: "Next" in the bottom bar of the activities was off the screen on a phone with text at 130 % or more.
+  - Open: course card titles are cut to two lines with enlarged text or spacing (needs a design decision).
+  - Open: the plan asks for the MOV-01/02 script in CI; the tools now return an exit code, the CI step is missing.
 - High contrast: presets "High contrast, light" and "dark" (7:1 text, AAA), also applied automatically with
   `prefers-contrast: more`; `forced-colors` support; contrast report with 196 pairs (four palettes).
 - Tooling: `tests/audit/stress.mjs` (text 200 %, WCAG text spacing, zoom, landscape); audit at 320-430 px; new

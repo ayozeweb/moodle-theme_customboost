@@ -29,7 +29,7 @@ import {chromium} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {knownDefect, waitForThemeCss, wrongPage} from './common.mjs';
+import {knownDefect, settle, waitForThemeCss, wrongPage} from './common.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -90,7 +90,7 @@ function measure() {
     while (walker.nextNode()) {
         const node = walker.currentNode;
         const el = node.parentElement;
-        if (!node.textContent.trim() || el.closest(skip) || 
+        if (!node.textContent.trim() || el.closest(skip) ||
             !el.checkVisibility({opacityProperty: true, visibilityProperty: true})) {
             continue;
         }
@@ -196,7 +196,7 @@ for (const name of selected) {
             if (condition.setup) {
                 await condition.setup(page);
             }
-            await page.waitForTimeout(300);
+            await settle(page);
             Object.assign(entry, await page.evaluate(measure));
             await page.screenshot({path: path.join(outDir, `${p.id}-${name}.png`), fullPage: false});
         } catch (e) {
