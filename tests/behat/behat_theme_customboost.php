@@ -140,4 +140,38 @@ class behat_theme_customboost extends behat_base {
             throw new ExpectationException("The focus is not inside {$selector}", $this->getSession());
         }
     }
+
+    /**
+     * Enlarge the text as the text size setting of a phone does: every size in rem grows.
+     *
+     * @When I enlarge the text to :percent percent in theme_customboost
+     * @param int $percent
+     */
+    public function i_enlarge_the_text(int $percent): void {
+        $this->execute_script(
+            '(function() { var root = document.documentElement;' .
+            ' var size = parseFloat(getComputedStyle(root).fontSize) * ' . ($percent / 100) . ';' .
+            ' root.style.setProperty("font-size", size + "px", "important"); })();'
+        );
+    }
+
+    /**
+     * No link or button inside the element is cut by it or falls outside the sides of the screen.
+     *
+     * @Then every control of :selector should fit in it in theme_customboost
+     * @param string $selector CSS selector.
+     */
+    public function every_control_should_fit(string $selector): void {
+        $script = 'return (function() { var box = document.querySelector(' . json_encode($selector) . ');' .
+            ' if (!box) { return "no element"; } var b = box.getBoundingClientRect();' .
+            ' var controls = Array.from(box.querySelectorAll("a, button")).filter(function(c) {' .
+            ' return c.getClientRects().length; }); if (!controls.length) { return "no controls"; }' .
+            ' return controls.filter(function(c) { var r = c.getBoundingClientRect();' .
+            ' return r.right > Math.min(b.right, document.documentElement.clientWidth) + 1 || r.left < b.left - 1 ||' .
+            ' r.bottom > b.bottom + 1 || r.top < b.top - 1; }).map(function(c) { return c.innerText.trim(); }).join(", "); })();';
+        $cut = $this->evaluate_script($script);
+        if ($cut !== '') {
+            throw new ExpectationException("Cut in {$selector}: {$cut}", $this->getSession());
+        }
+    }
 }

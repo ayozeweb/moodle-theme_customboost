@@ -53,6 +53,10 @@ if (!in_array('email', $auths)) {
 }
 set_config('registerauth', 'email');
 set_config('guestloginbutton', 1);
+// Without it the site home redirects to the personal area and the audit would measure that page twice.
+set_config('enablemyhome', 1);
+// The welcome tours cover the page and hide findings from the audit.
+$DB->set_field('tool_usertours_tours', 'enabled', 0);
 $gen = new testing_data_generator();
 
 // Users.

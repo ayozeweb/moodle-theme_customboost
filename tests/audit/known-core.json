@@ -1,0 +1,8 @@
+[
+    {"id": "C-01", "check": "overflow", "pages": ["assign-grading"], "maxSize": 860},
+    {"id": "C-01", "check": "overflow", "pages": ["grades-grader"], "maxSize": 720},
+    {"id": "C-03", "check": "axe:aria-hidden-focus", "pages": ["messages"]},
+    {"id": "C-05", "check": "axe:target-size", "pages": ["course-edit"], "maxWidth": 344},
+    {"id": "C-07", "check": "clipped", "pages": ["admin-theme"], "text": "dndupload-message"},
+    {"id": "unload", "check": "error", "text": "Permissions policy violation: unload is not allowed"}
+]

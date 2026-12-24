@@ -75,6 +75,50 @@ body:not(.hasstickyfooter):not(.behat-site) .stickyfooter {
     }
 }
 
+// Previous, completion and next in the bar of the activities. Core keeps them on one row, in a box of fixed height that
+// hides what does not fit: with larger text on a phone "Next" ended up outside the screen (WCAG 1.4.4). Let the
+// row wrap and the bar grow.
+@include media-breakpoint-down(sm) {
+    .stickyfooter .sticky-footer-content-wrapper:has(.course-linear-navigation-footer-content) {
+        height: auto;
+        min-height: $stickyfooter-height;
+    }
+
+    // Room for the wrapped bar when the browser scrolls a focused element into view (three rows with text at 200 %).
+    html:has(> body.hasstickyfooter .course-linear-navigation-footer-content) {
+        scroll-padding-bottom: 7rem;
+    }
+
+    // Same room for the floating drawer buttons, which core pins at a height in px, so that the bar never covers them.
+    body.hasstickyfooter:has(.course-linear-navigation-footer-content) .drawer-toggles .drawer-toggler {
+        top: auto;
+        bottom: 7rem;
+    }
+
+    .course-linear-navigation-footer-content {
+        flex-wrap: wrap;
+        column-gap: var(--ct-space-2);
+
+        [data-for="course-linear-navigation-footer"] {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            min-width: 0;
+            // Over the spacing utility of core (gap-4), which has !important.
+            gap: var(--ct-space-1) var(--ct-space-3) !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .course-linear-navigation-completion {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        // The divider means nothing once the row wraps.
+        .vr {
+            display: none;
+        }
+    }
+}
+
 // Administrator's footer text: a quiet band at the end of the page, outside Boost's footer popover.
 .ct-site-footer {
     // Boost's footer is not full width, so no box: centred text on the page canvas.

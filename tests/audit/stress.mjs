@@ -29,6 +29,7 @@ import {chromium} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {knownDefect, waitForThemeCss, wrongPage} from './common.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -81,45 +82,54 @@ function measure() {
     const clipped = [];
     const describe = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
         (el.classList.length ? '.' + [...el.classList].slice(0, 3).join('.') : '');
-    for (const el of document.body.querySelectorAll('*')) {
-        const s = getComputedStyle(el);
-        if (s.display === 'none' || s.visibility === 'hidden' || el.closest('.visually-hidden, .visually-hidden-focusable, .sr-only, .accesshide, [aria-hidden=true]')) {
+    // Every piece of visible text against every box around it that hides what does not fit. Looking only at boxes with
+    // text of their own missed most cases: the text is usually in a link or a button inside the box.
+    const skip = '.visually-hidden, .visually-hidden-focusable, .sr-only, .sr-only-focusable, .accesshide, ' +
+        '[aria-hidden=true], script, style, option';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const el = node.parentElement;
+        if (!node.textContent.trim() || el.closest(skip) || 
+            !el.checkVisibility({opacityProperty: true, visibilityProperty: true})) {
             continue;
         }
-        // Scrolling boxes keep their content reachable; only hidden or clipped overflow loses it.
-        if (!['hidden', 'clip'].includes(s.overflowX) && !['hidden', 'clip'].includes(s.overflowY)) {
-            continue;
-        }
-        const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-        if (!ownText) {
-            continue;
-        }
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) {
-            continue;
-        }
-        // Hidden with the visually-hidden mixin, on the element or an ancestor: a 1 px box.
-        let tiny = false;
-        for (let a = el; a && a !== document.body && !tiny; a = a.parentElement) {
-            const ar = a.getBoundingClientRect();
-            tiny = ar.width <= 1 || ar.height <= 1;
-        }
-        if (tiny) {
-            continue;
-        }
-        const x = el.scrollWidth - el.clientWidth;
-        const y = el.scrollHeight - el.clientHeight;
-        if (x > 1 || y > 1) {
-            clipped.push(`${describe(el)} "${el.textContent.trim().slice(0, 30)}" (${x}x${y}px${
-                s.textOverflow === 'ellipsis' ? ', ellipsis' : ''})`);
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+        for (let box = el; box && box !== document.body; box = box.parentElement) {
+            const s = getComputedStyle(box);
+            const scrolls = [s.overflowX, s.overflowY].some((o) => ['auto', 'scroll'].includes(o));
+            const b = box.getBoundingClientRect();
+            const hidesX = ['hidden', 'clip'].includes(s.overflowX);
+            const hidesY = ['hidden', 'clip'].includes(s.overflowY);
+            // Scrolling boxes keep their content reachable; a 1 px box is the visually-hidden mixin.
+            if (scrolls || ((hidesX || hidesY) && (b.width <= 1 || b.height <= 1))) {
+                break;
+            }
+            // Vertically, the line box is a little taller than the letters.
+            const cut = rects.some((r) => (hidesX && (r.right > b.right + 2 || r.left < b.left - 2)) ||
+                (hidesY && (r.bottom > b.bottom + 4 || r.top < b.top - 4)));
+            if (cut) {
+                const ellipsis = s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none';
+                clipped.push({ellipsis, text: `${describe(el)} "${node.textContent.trim().slice(0, 30)}" cut by ${
+                    describe(box)}${ellipsis ? ' (ellipsis)' : ''}`});
+                break;
+            }
+            if (s.position === 'fixed') {
+                break;
+            }
         }
     }
     const header = document.querySelector('.navbar.fixed-top, nav.navbar');
     const headerShare = header ? Math.round(header.getBoundingClientRect().height / window.innerHeight * 100) : 0;
-    return {overflow, clipped: clipped.slice(0, 8), clippedCount: clipped.length, headerShare};
+    return {overflow, clipped, clippedCount: clipped.length, headerShare};
 }
 
 const pages = JSON.parse(fs.readFileSync(path.join(here, 'pages.json'), 'utf8')).filter((p) => only.includes(p.id));
+if (!mode.startsWith('boost')) {
+    await waitForThemeCss(base);
+}
 const browser = await chromium.launch();
 const sessions = {};
 
@@ -176,6 +186,10 @@ for (const name of selected) {
         const entry = {condition: name, id: p.id};
         try {
             await page.goto(base + p.url, {waitUntil: 'networkidle', timeout: 60000});
+            const wrong = await wrongPage(page, p.url, mode);
+            if (wrong) {
+                throw new Error(wrong);
+            }
             if (condition.css) {
                 await page.addStyleTag({content: condition.css});
             }
@@ -188,6 +202,14 @@ for (const name of selected) {
         } catch (e) {
             entry.error = e.message.split('\n')[0];
         }
+        // Text shortened with an ellipsis is listed but is not a failure by itself: check that the full text is elsewhere.
+        entry.fresh = [
+            ...(entry.overflow > 0 && !knownDefect({page: p.id, check: 'overflow', size: entry.overflow}) ?
+                [`overflow ${entry.overflow}px`] : []),
+            ...(entry.clipped || []).filter((c) => !c.ellipsis && !knownDefect({page: p.id, check: 'clipped', text: c.text}))
+                .map((c) => c.text),
+            ...(name.startsWith('landscape') && entry.headerShare > 20 ? [`header ${entry.headerShare}%`] : []),
+        ];
         await context.close();
         results.push(entry);
         console.log(`${name} ${p.id}: overflow ${entry.overflow ?? '?'}px, clipped ${entry.clippedCount ?? '?'}, ` +
@@ -200,8 +222,14 @@ const lines = ['# Stress conditions · ' + mode, '', '| Condition | Page | Overf
     '|---|---|---|---|---|---|'];
 for (const r of results) {
     lines.push(`| ${r.condition} | ${r.id} | ${r.overflow ?? '–'} px | ${r.clippedCount ?? '–'} | ${r.headerShare ?? '–'} % | ${
-        (r.error || (r.clipped || []).join('<br>')).replace(/\|/g, '\\|')} |`);
+        (r.error || (r.clipped || []).map((c) => c.text).join('<br>')).replace(/\|/g, '\\|')} |`);
 }
 fs.writeFileSync(path.join(outDir, 'report.md'), lines.join('\n') + '\n');
 fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(results, null, 2));
 console.log('Report: ' + path.join(outDir, 'report.md'));
+
+const failed = results.filter((r) => r.error);
+const fresh = mode.startsWith('boost') ? [] : results.flatMap((r) => r.fresh.map((f) => `${r.condition} ${r.id}: ${f}`));
+console.log(`${results.length} visits, ${failed.length} failed, ${fresh.length} new findings`);
+fresh.forEach((line) => console.log('NEW ' + line));
+process.exitCode = failed.length || fresh.length ? 1 : 0;
