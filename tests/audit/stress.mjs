@@ -140,10 +140,13 @@ async function storageFor(user) {
         }
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(base + '/login/index.php');
-        await page.fill('#username', user);
-        await page.fill('#password', passwords[user]);
-        await Promise.all([page.waitForNavigation(), page.click('#loginbtn')]);
+        // A busy test server can drop one login: try up to three times before giving up.
+        for (let i = 0; i < 3 && (i === 0 || page.url().includes('/login/')); i++) {
+            await page.goto(base + '/login/index.php');
+            await page.fill('#username', user);
+            await page.fill('#password', passwords[user]);
+            await Promise.all([page.waitForNavigation(), page.click('#loginbtn')]);
+        }
         // Without this check a failed login would measure the login page over and over and report it as correct.
         if (page.url().includes('/login/')) {
             throw new Error(`Could not log in as ${user}`);
